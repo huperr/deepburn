@@ -1,0 +1,37 @@
+<p>deepburn images</p>
+<label for="a">select image: </label>
+<input type="file" id="thing" name="a" accept="image/*">
+<label for="b">magic effect: </label>
+<input type="range" id="slider" name="b" min="0" max="100000" value="0">
+<canvas id="canvas"></canvas>
+<script>
+const thing = document.getElementById('thing')
+const canvas = document.getElementById('canvas')
+const ctx = canvas.getContext('2d')
+const slider = document.getElementById('slider')
+const btn = document.getElementById('btn')
+thing.addEventListener('change', () => {
+	const file = thing.files[0]
+	if (!file) return
+	const img = new Image()
+	img.onload = () => {
+		canvas.width = img.width 
+		canvas.height = img.height 
+		ctx.drawImage(img, 0, 0)
+		const imgdata = ctx.getImageData(0, 0, canvas.width, canvas.height)
+		for (let i = 0; i < imgdata.data.length; i+=4) {
+			let a = Number(slider.value) //just in case
+			let r = imgdata.data[i]
+			let g = imgdata.data[i+1]
+			let b = imgdata.data[i+2]
+			let gr = (r + g + b)/3
+			imgdata.data[i] = r*(1-a)+a*gr
+			imgdata.data[i+1] = g*(1-a)+a*gr
+			imgdata.data[i+2] = b*(1-a)+a*gr
+		}
+		ctx.putImageData(imgdata, 0, 0)
+	}
+	img.src = URL.createObjectURL(file)
+})
+
+</script>
